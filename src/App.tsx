@@ -58,7 +58,7 @@ export default function App() {
 
   return (
     <>
-      <Noise fixed opacity={0.07} fps={0} blendMode="multiply" contrast={0.7} zIndex={60} />
+      <Noise fixed opacity={0.035} fps={0} blendMode="multiply" contrast={0.7} zIndex={60} />
 
       <div className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8 lg:px-12">
         {/* Masthead */}
