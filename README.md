@@ -1,5 +1,7 @@
 # Grounded or not
 
+**Live demo: https://grounded-or-not.vercel.app**, which runs entirely in the browser. Try the [mixed reply](https://grounded-or-not.vercel.app/#mixed) or the [wrong number](https://grounded-or-not.vercel.app/#contradicts-number) example.
+
 A support assistant answers customers from a policy document. Sometimes it adds things the policy never says. This checker takes the **reference document** and the **AI answer** and returns a verdict for every claim in the answer:
 
 | Verdict | Meaning |
