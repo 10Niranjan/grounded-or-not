@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3efe6;
+  --color-paper-deep: #ebe5d7;
+  --color-ink: #1b1a17;
+  --color-ink-soft: #57524a;
+  --color-ink-faint: #8c8577;
+  --color-rule: #d5cdbb;
+
+  --color-supported: #2f6b4f;
+  --color-partial: #9a6100;
+  --color-unsupported: #c2410c;
+  --color-contradicted: #9b1c31;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: #1b1a17;
+    color: #f3efe6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Small caps-ish labels used for every piece of UI chrome. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  /* Proofreader marks. One look per verdict, never colour alone. */
+  .mark {
+    cursor: pointer;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    text-decoration-skip-ink: none;
+    border-radius: 2px;
+    transition: background-color 160ms ease;
+  }
+  .mark-supported {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-supported);
+  }
+  .mark-partial {
+    text-decoration-line: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: var(--color-partial);
+    text-decoration-thickness: 1px;
+  }
+  .mark-unsupported {
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: var(--color-unsupported);
+  }
+  .mark-contradicted {
+    text-decoration-line: line-through;
+    text-decoration-color: var(--color-contradicted);
+    text-decoration-thickness: 1.5px;
+    background: color-mix(in srgb, var(--color-contradicted) 9%, transparent);
+  }
+  .mark[data-active="true"].mark-supported { background: color-mix(in srgb, var(--color-supported) 13%, transparent); }
+  .mark[data-active="true"].mark-partial { background: color-mix(in srgb, var(--color-partial) 14%, transparent); }
+  .mark[data-active="true"].mark-unsupported { background: color-mix(in srgb, var(--color-unsupported) 12%, transparent); }
+  .mark[data-active="true"].mark-contradicted { background: color-mix(in srgb, var(--color-contradicted) 18%, transparent); }
+
+  .double-rule {
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    height: 4px;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}

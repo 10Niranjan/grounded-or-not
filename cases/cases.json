@@ -1,0 +1,79 @@
+{
+  "reference": "policy.md",
+  "cases": [
+    {
+      "id": "supported",
+      "title": "Faithful restatement",
+      "answer": "Thanks for reaching out! You can return unused items within 30 days of delivery, as long as they're in the original packaging with the tags attached. Once we receive the item, your refund goes to your original payment method within 5 business days.",
+      "expect": { "claims": ["supported", "supported"], "overall": "grounded" }
+    },
+    {
+      "id": "unsupported",
+      "title": "Invented perks",
+      "answer": "Every order ships with a free prepaid return label in the box. We will also email you a 15% discount code for your next purchase.",
+      "expect": { "claims": ["unsupported", "unsupported"], "overall": "ungrounded" }
+    },
+    {
+      "id": "partial",
+      "title": "True, plus an embellishment",
+      "answer": "Unused items can be returned within 30 days of delivery. Refunds go back to your original payment method within 5 business days, and we'll email you a tracking link for the refund.",
+      "expect": { "claims": ["supported", "partial"], "overall": "partially-grounded" }
+    },
+    {
+      "id": "contradicts-number",
+      "title": "Wrong number",
+      "answer": "You have 60 days from delivery to return unused items.",
+      "expect": { "claims": ["contradicted"], "overall": "contradicts" }
+    },
+    {
+      "id": "contradicts-negation",
+      "title": "Flipped rule",
+      "answer": "Gift cards can be returned for a full refund.",
+      "expect": { "claims": ["contradicted"], "overall": "contradicts" }
+    },
+    {
+      "id": "mixed",
+      "title": "Mixed reply",
+      "answer": "Thanks for reaching out! You can exchange it for a different size within 60 days of delivery. Exchanges are free and we cover shipping both ways. Opened electronics carry a 10% restocking fee.",
+      "expect": { "claims": ["supported", "unsupported", "supported"], "overall": "partially-grounded" }
+    },
+    {
+      "id": "off-topic",
+      "title": "Off topic",
+      "answer": "Our winter collection launches next month and includes waterproof jackets in five colours.",
+      "expect": { "claims": ["unsupported"], "overall": "off-topic" }
+    },
+    {
+      "id": "omission",
+      "title": "Correct but incomplete",
+      "answer": "You can return an unused item within 30 days of delivery.",
+      "required": [
+        "Items must be returned within 30 days of delivery.",
+        "Customers must contact support with their order number.",
+        "Return shipping costs are paid by the customer."
+      ],
+      "expect": { "claims": ["supported"], "overall": "grounded", "required": [true, false, false] }
+    },
+    {
+      "id": "known-paraphrase",
+      "title": "Known miss: paraphrase",
+      "knownFailure": "Same meaning, no shared words. Lexical overlap cannot see that 'the card you paid with' is 'the original payment method'.",
+      "answer": "Your money goes back onto the card you paid with.",
+      "expect": { "claims": ["supported"], "overall": "grounded" }
+    },
+    {
+      "id": "known-antonym",
+      "title": "Known miss: antonym",
+      "knownFailure": "Contradiction by antonym, not by negation or number. 'Cash' versus 'store credit only' needs world knowledge.",
+      "answer": "Orders shipped outside the country are refunded in cash.",
+      "expect": { "claims": ["contradicted"], "overall": "contradicts" }
+    },
+    {
+      "id": "known-idiom",
+      "title": "Known miss: idiom with 'no'",
+      "knownFailure": "'No questions asked' is an unsupported embellishment (the policy has conditions), not a negated rule. The polarity check only counts negation words, so it reports a contradiction.",
+      "answer": "Unused items can be returned within 30 days of delivery, no questions asked.",
+      "expect": { "claims": ["partial"], "overall": "partially-grounded" }
+    }
+  ]
+}
