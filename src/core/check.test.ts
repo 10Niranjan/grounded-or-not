@@ -53,6 +53,13 @@ describe('explanations', () => {
     expect(claim!.unverifiedNumbers).toEqual(['15%'])
   })
 
+  it('checks a number against its evidence, not against the whole reference', () => {
+    // "30 days" is in the policy, but as the return window. Refunds take 5 business days.
+    const [claim] = check(reference, 'Refunds are issued to the original payment method within 30 days.').claims
+    expect(claim!.verdict).toBe('contradicted')
+    expect(claim!.conflicts).toEqual([{ answer: '30 days', reference: '5 business days' }])
+  })
+
   it('lists the words the reference does not contain', () => {
     const [claim] = check(reference, 'Refunds are issued to the original payment method within 5 business days by courier pigeon.').claims
     expect(claim!.verdict).toBe('partial')
@@ -93,5 +100,9 @@ describe('CLI', () => {
   it('emits a JSON report for a single answer', () => {
     const out = JSON.parse(run('--doc', 'cases/policy.md', '--answer', 'Gift cards can be returned.', '--json'))
     expect(out.overall).toBe('contradicts')
+  })
+
+  it('rejects a file path that does not exist instead of checking the path as text', () => {
+    expect(() => run('--doc', 'no-such-policy.md', '--answer', 'Refunds take 5 days.')).toThrow(/File not found/)
   })
 })

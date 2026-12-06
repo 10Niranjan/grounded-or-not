@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { check } from '@/core/check.ts'
 import type { Case, CaseFile } from '@/cases.ts'
 import casesJson from '../cases/cases.json'
@@ -27,6 +27,8 @@ export default function App() {
   const [pinned, setPinned] = useState<number | null>(null)
 
   // The checker is synchronous and fast, but deferring keeps typing smooth on long documents.
+  // Views that draw claim offsets must render the deferred text too, or they slice the
+  // new text with the previous report's offsets for a frame.
   const deferredReference = useDeferredValue(reference)
   const deferredAnswer = useDeferredValue(answer)
   const report = useMemo(
@@ -55,6 +57,16 @@ export default function App() {
     setPinned(null)
   }
   const pin = (id: number) => setPinned((p) => (p === id ? null : id))
+
+  // A deep link pasted into an already-open tab only changes the hash.
+  useEffect(() => {
+    const onHash = () => {
+      const c = cases.find((x) => x.id === window.location.hash.slice(1))
+      if (c) load(c)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   return (
     <>
@@ -127,7 +139,7 @@ export default function App() {
               <Editor label="AI answer" value={answer} onChange={edit(setAnswer)} />
             ) : (
               <AnnotatedAnswer
-                text={answer}
+                text={deferredAnswer}
                 claims={report.claims}
                 skipped={report.skipped}
                 active={active}
@@ -148,7 +160,7 @@ export default function App() {
               <Editor label="Reference document" value={reference} onChange={edit(setReference)} />
             ) : (
               <ReferenceView
-                text={reference}
+                text={deferredReference}
                 sentences={report.referenceSentences}
                 claims={report.claims}
                 active={activeClaim}

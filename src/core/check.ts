@@ -70,7 +70,7 @@ export interface ClaimResult {
   missingTerms: string[]
   /** Numbers that disagree with the evidence */
   conflicts: Conflict[]
-  /** Numbers the reference never states */
+  /** Numbers the evidence does not state */
   unverifiedNumbers: string[]
   /** Negated on one side, not the other */
   negationMismatch: boolean
@@ -162,6 +162,9 @@ function sameQuantity(a: Quantity, b: Quantity): boolean {
   return a.unit === b.unit && Math.abs(a.value - b.value) < 1e-9
 }
 
+/** "5 business days" and "30 days" are the same kind of amount: comparable, never equal. */
+const kind = (unit: string) => unit.replace(/^business /, '')
+
 function checkQuantities(claim: Quantity[], evidence: Quantity[], wholeReference: Quantity[]) {
   const conflicts: Conflict[] = []
   const unverified: string[] = []
@@ -171,9 +174,11 @@ function checkQuantities(claim: Quantity[], evidence: Quantity[], wholeReference
       continue
     }
     if (evidence.some((e) => sameQuantity(e, q))) continue
-    const rival = evidence.find((e) => e.unit === q.unit)
+    const rival = evidence.find((e) => kind(e.unit) === kind(q.unit))
     if (rival) conflicts.push({ answer: q.text, reference: rival.text })
-    else if (!wholeReference.some((r) => sameQuantity(r, q))) unverified.push(q.text)
+    // Only the evidence counts. The same number elsewhere in the reference is about
+    // something else ("30 days" is the return window, not the refund time).
+    else unverified.push(q.text)
   }
   return { conflicts, unverified }
 }
@@ -206,7 +211,7 @@ function explain(c: Omit<ClaimResult, 'reason' | 'id'>): string {
  * itself is compared later; here only the kind of amount matters.
  */
 const unitTerm = (q: Quantity): Term | null =>
-  q.unit === '#' ? null : { stem: `#${q.unit.replace(/^business /, '')}`, surface: q.text }
+  q.unit === '#' ? null : { stem: `#${kind(q.unit)}`, surface: q.text }
 
 const termsOf = (text: string, quantities: Quantity[]): Term[] => [
   ...contentTerms(text),

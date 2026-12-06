@@ -21,7 +21,7 @@ Needs Node 22.18+ (it runs TypeScript directly, with no build step for the CLI).
 
 ```bash
 npm install
-npm test            # 39 tests: unit tests, all example cases, known misses, CLI smoke test
+npm test            # 41 tests: unit tests, all example cases, known misses, CLI smoke test
 npm run check       # run every example case and show pass / fail
 npm run dev         # the web UI at http://localhost:5173
 ```
@@ -55,7 +55,7 @@ PARTIALLY GROUNDED  1 supported · 2 unsupported
 For each sentence of the answer (sentences with no factual words, like "Thanks for reaching out!", are skipped):
 
 1. **Match.** Find the reference sentence that covers the most of the claim's content words. Words are lightly stemmed (`returned` = `returns`), and rare words are weighted higher (IDF over the reference). A word the reference never uses weighs the most, because that is usually where the invention is. Two neighbouring sentences can be used together, but only if each one carries real weight on its own, so two unrelated sentences can't be stitched into "support". The kind of number (days, percent, dollars) also counts when picking evidence.
-2. **Numbers.** Every amount must appear in the evidence with the same value and unit. Units are normalized: `two weeks` = `14 days` and `thirty` = `30`, but business days are kept apart from calendar days. Same unit with a different value is a **contradiction**. A number the reference never states is **unverified**, and a claim with one can't be fully supported.
+2. **Numbers.** Every amount must appear in the evidence with the same value and unit. Units are normalized: `two weeks` = `14 days` and `thirty` = `30`, but business days never equal calendar days. The same kind of amount with a different value is a **contradiction** (`30 days` vs `5 business days`). A number the evidence doesn't state is **unverified**, and a claim with one can't be fully supported. The same number elsewhere in the reference doesn't count: "refunds within 30 days" is not backed by the 30-day *return* window.
 3. **Negation.** If the claim matches a sentence well but only one side is negated ("Gift cards can be returned" vs "...are not eligible"), it's a **contradiction**.
 4. **Verdict.** `supported` at a match of 75% or more with every number confirmed; `partial` from 40%; `unsupported` below that.
 
@@ -86,7 +86,7 @@ The three known misses are in the cases file with `knownFailure` set. The tests 
 
 Other limits I know of but didn't write cases for:
 
-- Units that don't convert are reported as unverified, not contradicted. "Refunds arrive within 2 weeks" against "5 business days" comes out unsupported, not contradicted.
+- Numbers are only compared once a claim matches its evidence at 40% or more. "Refunds arrive within 2 weeks" against "5 business days" matches 39%, so it comes out unsupported, not contradicted.
 - A sentence with two claims gets one verdict. "X and Y" is not split.
 - **The thresholds (75% / 40%) were checked only against these same cases.** No case was edited to make it pass, but 8 cases is far too few to trust the exact numbers. Some claims sit within a few points of a threshold (80% vs 75%, 39% vs 40%).
 

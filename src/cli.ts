@@ -19,7 +19,17 @@ const VERDICT_STYLE: Record<Verdict, Style> = {
   contradicted: ['red', 'bold'],
 }
 
-const readArg = (value: string) => (existsSync(value) ? readFileSync(value, 'utf8') : value)
+/** A file path or literal text. Something shaped like a file name ("policy.md") must exist. */
+function readArg(value: string): string {
+  if (existsSync(value)) return readFileSync(value, 'utf8')
+  if (/^[^\s]+\.[a-z0-9]{1,5}$/i.test(value)) fail(`File not found: ${value}`)
+  return value
+}
+
+function fail(message: string): never {
+  console.error(`${message}\nRun with --help for usage.`)
+  process.exit(2)
+}
 
 function printReport(report: Report) {
   const { overall, claims, counts, required } = report
@@ -75,23 +85,26 @@ function runCases(): number {
   return unexpected === 0 ? 0 : 1
 }
 
-const { values } = parseArgs({
-  options: {
-    doc: { type: 'string' },
-    answer: { type: 'string' },
-    require: { type: 'string', multiple: true },
-    json: { type: 'boolean', default: false },
-    help: { type: 'boolean', short: 'h', default: false },
-  },
-})
+const options = {
+  doc: { type: 'string' },
+  answer: { type: 'string' },
+  require: { type: 'string', multiple: true },
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const
+let values: ReturnType<typeof parseArgs<{ options: typeof options }>>['values']
+try {
+  ;({ values } = parseArgs({ options }))
+} catch (e) {
+  fail((e as Error).message) // e.g. a mistyped flag
+}
 
 if (values.help) {
   console.log('usage: npm run check [-- --doc <file|text> --answer <file|text> [--require <fact>]... [--json]]')
-} else if (!values.doc && !values.answer) {
+} else if (values.doc === undefined && values.answer === undefined) {
   process.exitCode = runCases()
-} else if (!values.doc || !values.answer) {
-  console.error('Both --doc and --answer are needed. Run with --help for usage.')
-  process.exitCode = 2
+} else if (values.doc === undefined || values.answer === undefined) {
+  fail('Both --doc and --answer are needed.')
 } else {
   const report = check(readArg(values.doc), readArg(values.answer), { required: values.require })
   if (values.json) console.log(JSON.stringify(report, null, 2))
